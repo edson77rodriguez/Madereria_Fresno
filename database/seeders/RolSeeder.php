@@ -13,17 +13,14 @@ class RolSeeder extends Seeder
             [
                 'id_rol' => 1,
                 'nom_rol' => 'Administrador',
-                'desc_rol' => 'Administra toda la información del Sistema',
             ],
             [
                 'id_rol' => 2,
-                'nom_rol' => 'Tecnico',
-                'desc_rol' => 'Administra toda las estimaciones de una parcela',
+                'nom_rol' => 'Jefe',
             ],
             [
                 'id_rol' => 3,
-                'nom_rol' => 'Productor',
-                'desc_rol' => 'Dueño de una o muchas parcelas',
+                'nom_rol' => 'Empleado',
             ],
         ]);
     }

@@ -1,78 +1,66 @@
 <?php
 
-
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Tecnico;
-use App\Models\Parcela;
-use App\Models\Tipo_Estimacion;
-use App\Models\Formula;
-use App\Models\Troza;
-
+use App\Models\{Usuario, Pedido, Producto};
+use Carbon\Carbon;
 class DashboardController extends Controller
 {
     public function index()
     {
-        // Verificar autenticación
         if (!Auth::check()) {
             return redirect()->route('login');
         }
 
         $user = Auth::user();
-        
-        // Verificar relación con Persona
-        if (!$user->persona) {
-            abort(403, 'Usuario no tiene perfil de persona asociado');
+
+        if (!$user->rol) {
+            return redirect('/home');
         }
 
-        // Obtener rol
-        $rol = $user->persona->rol->nom_rol;
+        $rolNombre = $user->rol->nombre;
 
-        // Redirigir según rol
-        switch ($rol) {
-            case 'Tecnico':
-                return $this->handleTecnico($user->persona);
-            case 'Administrador':
-                return view('dashboard', ['user' => $user]);
+        // Inicializamos la variable $estadisticas fuera del switch
+        $estadisticas = [];
+
+        switch ($rolNombre) {
+            case 'administrador':
+                $estadisticas = $this->obtenerEstadisticasAdmin();
+                return view('admin.dashboard', ['user' => $user, 'estadisticas' => $estadisticas]);
+            case 'empleado':
+                // Aquí, el empleado no necesita las estadísticas del admin.
+                // Podrías pasar datos específicos para el empleado si los tienes.
+                return view('empleado.dashboard', ['user' => $user]);
             default:
-                abort(403, 'Rol no reconocido');
+                return redirect('/home');
         }
     }
 
-    protected function handleTecnico($persona)
+    private function obtenerEstadisticasAdmin()
     {
-        $tecnico = Tecnico::where('id_persona', $persona->id_persona)->first();
+        $ventasHoy = Pedido::whereHas('estadoPedido', function ($query) {
+            $query->where('nombre', 'completo');
+        })
+        ->whereDate('created_at', Carbon::today())
+        ->sum('total');
 
-        if (!$tecnico) {
-            abort(404, 'Perfil de técnico no encontrado');
-        }
+        $pedidosPendientes = Pedido::whereHas('estadoPedido', function ($query) {
+            $query->where('nombre', 'pendiente');
+        })->count();
 
-        // Obtener parcelas asignadas con información relevante
-        $parcelas = $tecnico->parcelas()
-        ->withCount('trozas')
-        ->orderBy('nom_parcela')
-        ->paginate(10); // O el número de ítems por página que desees
-    
+        $totalProductos = Producto::sum('inventario');
 
-        // Calcular el total de trozas en todas las parcelas
-        $totalTrozas = 0;
-        foreach ($parcelas as $parcela) {
-            $totalTrozas += $parcela->trozas_count;
-        }
+        $totalClientes = Usuario::whereHas('rol', function ($query) {
+            $query->where('nombre', 'cliente');
+        })->count();
 
-        // Obtener tipos de estimación y fórmulas para los modales
-        $tiposEstimacion = Tipo_Estimacion::all();
-        $formulas = Formula::all();
-
-        return view('tecnicos.dashboard', [
-            'user' => Auth::user(),
-            'tecnico' => $tecnico,
-            'parcelas' => $parcelas,
-            'totalTrozas' => $totalTrozas,
-            'tiposEstimacion' => $tiposEstimacion,
-            'formulas' => $formulas
-        ]);
+        return [
+            'ventasHoy' => $ventasHoy,
+            'pedidosPendientes' => $pedidosPendientes,
+            'totalProductos' => $totalProductos,
+            'totalClientes' => $totalClientes,
+        ];
     }
 }

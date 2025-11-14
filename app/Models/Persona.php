@@ -11,7 +11,7 @@ class Persona extends Model
     protected $table = 'personas';
     protected $primaryKey = 'id_persona';
 
-    protected $fillable = ['nom', 'ap', 'am', 'telefono', 'correo', 'contrasena', 'id_rol'];
+    protected $fillable = ['nom', 'ap', 'am', 'telefono', 'correo', 'contrasena', 'id_rol','is_aproveed'];
 
     public function user()
     {
@@ -28,13 +28,12 @@ class Persona extends Model
         'updated_at'
     ];
     public $incrementing = true;
- public function tecnico()
+  protected $casts = [
+        'is_aproveed' => 'boolean',
+    ];
+     public function ventas()
     {
-        return $this->hasOne(Tecnico::class, 'id_persona');
+        return $this->hasMany(Venta::class, 'id_persona');
     }
-    public function productor()
-{
-    return $this->hasOne(Productor::class, 'id_persona');
-}
 }
 

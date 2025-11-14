@@ -24,17 +24,16 @@ class AdminUserSeeder extends Seeder
             'ap' => 'Sistema',
             'am' => 'Principal',
             'telefono' => '0000000000',
-            'correo' => 'admin@empresa.com',
-            'contrasena' => Hash::make('AdminPassword123!'), // Se encripta correctamente con Bcrypt
+            'correo' => 'admin@benicio.com',
+            'contrasena' => Hash::make('Benicio123'), // Se encripta correctamente con Bcrypt
             'id_rol' => $adminRol->id_rol, // Asocia el rol de administrador
-            'is_producer' => 0 // Establece que no es productor
         ]);
 
         // 3. Crear el usuario de autenticación
         User::create([
             'name' => 'Administrador del Sistema',
-            'email' => 'admin@empresa.com',
-            'password' => Hash::make('AdminPassword123!'), // Se encripta correctamente con Bcrypt
+            'email' => 'admin@benicio.com',
+            'password' => Hash::make('Benicio123'), // Se encripta correctamente con Bcrypt
             'id_persona' => $personaAdmin->id_persona // Asocia el usuario con la persona administradora
         ]);
 

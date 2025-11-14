@@ -178,27 +178,3 @@ main{
     }
 
 }
-.select-container {
-    display: flex;
-    gap: 10px; /* Espacio entre los selectores */
-    margin-top: 20px; /* Espacio superior */
-}
-
-select {
-    appearance: none; /* Elimina los estilos por defecto del navegador */
-    padding: 8px;
-    font-size: 16px;
-    color: #333;
-    background-color: #f1f1f1;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    width: 100%;
-    max-width: 200px; /* Ajusta según el tamaño que prefieras */
-    box-sizing: border-box;
-}
-
-select:focus {
-    outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
-}

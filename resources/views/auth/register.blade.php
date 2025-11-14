@@ -1,380 +1,458 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Maderería el Fresno</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #3A5A40;
+            --color-secondary: #588157;
+            --color-accent: #A3B18A;
+            --color-light: #DAD7CD;
+            --color-white: #FFFFFF;
+            --color-text: #333333;
+            --color-border: #E0E0E0;
+            --transition: all 0.3s ease;
+        }
 
-@section('content')
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-                <!-- Encabezado con gradiente -->
-                <div class="card-header bg-gradient-primary py-4">
-                    <div class="text-center">
-                        <img src="{{ asset('img/woodwise.png') }}" alt="Logo" height="50" class="mb-3">
-                        <h2 class="text-white mb-0">{{ __('Crear nueva cuenta') }}</h2>
-                        <p class="text-white-50 mb-0">Únete a nuestra plataforma</p>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--color-white);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 600px;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        .auth-header {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .auth-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .auth-body {
+            padding: 2rem;
+            background-color: var(--color-white);
+        }
+
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .brand-logo img {
+            height: 80px;
+            width: auto;
+            margin-bottom: 1rem;
+        }
+
+        .brand-name {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--color-primary);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-tagline {
+            color: var(--color-secondary);
+            font-weight: 500;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-control, .form-select {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            transition: var(--transition);
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--color-secondary);
+            box-shadow: 0 0 0 0.25rem rgba(88, 129, 87, 0.25);
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            border: none;
+            padding: 0.75rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-secondary);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-primary {
+            border: 1px solid var(--color-primary);
+            color: var(--color-primary);
+            background-color: transparent;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+        }
+
+        .text-link {
+            color: var(--color-secondary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .text-link:hover {
+            color: var(--color-primary);
+            text-decoration: underline;
+        }
+
+        .input-group-text {
+            background-color: var(--color-white);
+            border: 1px solid var(--color-border);
+            border-left: none;
+        }
+
+        .password-toggle {
+            cursor: pointer;
+            background-color: var(--color-white);
+            border: 1px solid var(--color-border);
+            border-left: none;
+            display: flex;
+            align-items: center;
+            padding: 0 0.75rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .password-toggle i {
+            color: var(--color-secondary);
+        }
+
+        .invalid-feedback {
+            font-size: 0.85rem;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            color: var(--color-text);
+            opacity: 0.7;
+        }
+
+        .divider::before, .divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .divider::before {
+            margin-right: 1rem;
+        }
+
+        .divider::after {
+            margin-left: 1rem;
+        }
+
+        footer {
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--color-text);
+            font-size: 0.9rem;
+            background-color: var(--color-light);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            color: var(--color-primary);
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            color: var(--color-secondary);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .auth-container {
+                padding: 1rem;
+            }
+            
+            .auth-card {
+                margin: 1rem 0;
+            }
+            
+            .auth-body {
+                padding: 1.5rem;
+            }
+            
+            .brand-name {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .auth-header h2 {
+                font-size: 1.5rem;
+            }
+            
+            .brand-logo img {
+                height: 60px;
+            }
+            
+            .brand-name {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="brand-logo">
+            <img src="{{ asset('fresno/fresno.png') }}" alt="Maderería el Fresno">
+            <h1 class="brand-name">Maderería el Fresno</h1>
+            <p class="brand-tagline">Calidad y tradición en maderas</p>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>Crear Cuenta</h2>
+            </div>
+            
+            <div class="auth-body">
+                @if($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <div>Por favor, corrige los errores en el formulario.</div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 </div>
+                @endif
 
-                <div class="card-body p-4 p-md-5">
-                    <!-- Mensajes Emergentes -->
-                    @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show mb-4 rounded-3" role="alert">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-exclamation-circle me-2"></i>
-                            <div>{{ session('error') }}</div>
-                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                <form method="POST" action="{{ route('register') }}">
+                    @csrf
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="nombre" class="form-label">Nombre(s)</label>
+                            <input type="text" 
+                                   class="form-control @error('nombre') is-invalid @enderror" 
+                                   id="nombre" 
+                                   name="nombre" 
+                                   value="{{ old('nombre') }}" 
+                                   required 
+                                   autocomplete="given-name">
+                            @error('nombre')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="apellido" class="form-label">Apellidos</label>
+                            <input type="text" 
+                                   class="form-control @error('apellido') is-invalid @enderror" 
+                                   id="apellido" 
+                                   name="apellido" 
+                                   value="{{ old('apellido') }}" 
+                                   required 
+                                   autocomplete="family-name">
+                            @error('apellido')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                     </div>
-                    @endif
-
-                    @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show mb-4 rounded-3" role="alert">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-check-circle me-2"></i>
-                            <div>{{ session('success') }}</div>
-                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    
+                    <div class="mb-3">
+                        <label for="telefono" class="form-label">Teléfono</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                            <input type="tel" 
+                                   class="form-control @error('telefono') is-invalid @enderror" 
+                                   id="telefono" 
+                                   name="telefono" 
+                                   value="{{ old('telefono') }}" 
+                                   required 
+                                   autocomplete="tel">
+                            @error('telefono')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                     </div>
-                    @endif
 
-                    <form id="register-form" method="POST" action="{{ route('register') }}" class="needs-validation" novalidate>
-                        @csrf
+                    <div class="mb-3">
+                        <label for="correo_electronico" class="form-label">Correo Electrónico</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            <input type="email" 
+                                   class="form-control @error('correo_electronico') is-invalid @enderror" 
+                                   id="correo_electronico" 
+                                   name="correo_electronico" 
+                                   value="{{ old('correo_electronico') }}" 
+                                   required 
+                                   autocomplete="email">
+                            @error('correo_electronico')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
 
-                        <!-- Sección de información personal -->
-                        <div class="mb-4">
-                            <h5 class="text-primary mb-3"><i class="fas fa-user-circle me-2"></i> Información Personal</h5>
-                            <div class="row g-3">
-                                <!-- Nombre -->
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="text" 
-                                               class="form-control @error('nom') is-invalid @enderror" 
-                                               id="nom" 
-                                               name="nom" 
-                                               placeholder="Nombre"
-                                               value="{{ old('nom') }}" 
-                                               required 
-                                               autofocus>
-                                        <label for="nom">{{ __('Nombre') }}</label>
-                                        @error('nom')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Apellido Paterno -->
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="text" 
-                                               class="form-control @error('ap') is-invalid @enderror" 
-                                               id="ap" 
-                                               name="ap" 
-                                               placeholder="Apellido Paterno"
-                                               value="{{ old('ap') }}" 
-                                               required>
-                                        <label for="ap">{{ __('Apellido Paterno') }}</label>
-                                        @error('ap')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Apellido Materno -->
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="text" 
-                                               class="form-control @error('am') is-invalid @enderror" 
-                                               id="am" 
-                                               name="am" 
-                                               placeholder="Apellido Materno"
-                                               value="{{ old('am') }}" 
-                                               required>
-                                        <label for="am">{{ __('Apellido Materno') }}</label>
-                                        @error('am')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <!-- Teléfono -->
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input type="tel" 
-                                               class="form-control @error('telefono') is-invalid @enderror" 
-                                               id="telefono" 
-                                               name="telefono" 
-                                               placeholder="Teléfono"
-                                               value="{{ old('telefono') }}" 
-                                               required>
-                                        <label for="telefono">{{ __('Teléfono') }}</label>
-                                        @error('telefono')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="contrasena" class="form-label">Contraseña</label>
+                            <div class="input-group">
+                                <input type="password" 
+                                       class="form-control @error('contrasena') is-invalid @enderror" 
+                                       id="contrasena" 
+                                       name="contrasena" 
+                                       required
+                                       minlength="8">
+                                <span class="password-toggle" id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </span>
+                                @error('contrasena')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <small class="text-muted">Mínimo 8 caracteres</small>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="contrasena_confirmation" class="form-label">Confirmar Contraseña</label>
+                            <div class="input-group">
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="contrasena_confirmation" 
+                                       name="contrasena_confirmation" 
+                                       required>
+                                <span class="password-toggle" id="togglePasswordConfirmation">
+                                    <i class="fas fa-eye"></i>
+                                </span>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- Sección de credenciales -->
-                        <div class="mb-4">
-                            <h5 class="text-primary mb-3"><i class="fas fa-key me-2"></i> Credenciales de Acceso</h5>
-                            <div class="row g-3">
-                                <!-- Correo Electrónico -->
-                                <div class="col-md-12">
-                                    <div class="form-floating">
-                                        <input type="email" 
-                                               class="form-control @error('email') is-invalid @enderror" 
-                                               id="email" 
-                                               name="email" 
-                                               placeholder="Correo Electrónico"
-                                               value="{{ old('email') }}" 
-                                               required>
-                                        <label for="email">{{ __('Correo Electrónico') }}</label>
-                                        @error('email')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
+                    <div class="mb-4">
+                        <label for="id_rol" class="form-label">Tipo de Usuario</label>
+                        <select class="form-select @error('id_rol') is-invalid @enderror" 
+                                id="id_rol" 
+                                name="id_rol" 
+                                required>
+                            <option value="" disabled {{ old('id_rol') ? '' : 'selected' }}>Selecciona un rol</option>
+                            @foreach($roles as $role)
+                                <option value="{{ $role->id_rol }}" {{ old('id_rol') == $role->id_rol ? 'selected' : '' }}>
+                                    {{ ucfirst($role->nombre) }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('id_rol')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                                <!-- Contraseña -->
-                                <div class="col-md-6">
-                                    <div class="form-floating position-relative">
-                                        <input type="password" 
-                                               class="form-control @error('password') is-invalid @enderror" 
-                                               id="password" 
-                                               name="password" 
-                                               placeholder="Contraseña"
-                                               required>
-                                        <label for="password">{{ __('Contraseña') }}</label>
-                                        <span class="position-absolute end-0 top-50 translate-middle-y me-3 toggle-password" 
-                                              style="cursor: pointer;"
-                                              onclick="togglePassword('password')">
-                                            <i class="fas fa-eye"></i>
-                                        </span>
-                                        @error('password')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                    <small class="text-muted">Mínimo 8 caracteres</small>
-                                </div>
+                    <div class="d-grid mb-4">
+                        <button type="submit" class="btn btn-primary py-2">
+                            <i class="fas fa-user-plus me-2"></i> Registrarse
+                        </button>
+                    </div>
 
-                                <!-- Confirmar Contraseña -->
-                                <div class="col-md-6">
-                                    <div class="form-floating position-relative">
-                                        <input type="password" 
-                                               class="form-control" 
-                                               id="password-confirm" 
-                                               name="password_confirmation" 
-                                               placeholder="Confirmar Contraseña"
-                                               required>
-                                        <label for="password-confirm">{{ __('Confirmar Contraseña') }}</label>
-                                        <span class="position-absolute end-0 top-50 translate-middle-y me-3 toggle-password" 
-                                              style="cursor: pointer;"
-                                              onclick="togglePassword('password-confirm')">
-                                            <i class="fas fa-eye"></i>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                                            <!-- Sección de Rol Mejorada -->
-                        <div class="mb-4">
-                            <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
-                                <div class="card-header bg-light">
-                                    <h5 class="mb-0 text-primary">
-                                        <i class="fas fa-user-tag me-2"></i> Tipo de Usuario
-                                    </h5>
-                                </div>
-                                <div class="card-body p-4">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold text-muted mb-3">Selecciona tu tipo de usuario</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-white">
-                                                <i class="fas fa-user-shield text-primary"></i>
-                                            </span>
-                                            <select class="form-select form-select-lg @error('id_rol') is-invalid @enderror" 
-                                                    name="id_rol" 
-                                                    id="id_rol" 
-                                                    required
-                                                    style="cursor: pointer;">
-                                                <option value="" disabled selected>-- Selecciona un rol --</option>
-                                                @foreach($roles as $role)
-                                                    <option value="{{ $role->id_rol }}" 
-                                                            {{ old('id_rol') == $role->id_rol ? 'selected' : '' }}
-                                                            class="py-2">
-                                                        {{ ucfirst($role->nom_rol) }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        @error('id_rol')
-                                            <div class="invalid-feedback d-block mt-2">
-                                                <i class="fas fa-exclamation-circle me-2"></i>{{ $message }}
-                                            </div>
-                                        @enderror
-                                        <small class="text-muted mt-2 d-block">
-                                            <i class="fas fa-info-circle me-2"></i>Este campo determina los permisos que tendrás en el sistema
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-<!-- Cédula (condicional) -->
-<div id="cedula-container" class="mb-4" style="display: none;">
-    <div class="form-floating">
-        <input type="text" 
-            class="form-control @error('cedula') is-invalid @enderror" 
-            id="cedula" 
-            name="cedula" 
-            placeholder="Cédula"
-            value="{{ old('cedula') ?? '' }}">
-        <label for="cedula">{{ __('Cédula Profesional') }}</label>
-        @error('cedula')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-    </div>
-</div>
-
-                        <!-- Botón de Registro -->
-                        <div class="d-grid mt-4">
-                            <button type="submit" class="btn btn-primary btn-lg rounded-pill py-3 fw-bold">
-                                <i class="fas fa-user-plus me-2"></i> {{ __('Crear cuenta') }}
-                            </button>
-                        </div>
-
-                        <!-- Enlace para iniciar sesión -->
-                        <div class="text-center mt-4">
-                            <p class="text-muted">¿Ya tienes una cuenta? 
-                                <a href="{{ route('login') }}" class="text-primary fw-bold text-decoration-none">
-                                    {{ __('Inicia sesión aquí') }}
-                                </a>
-                            </p>
-                        </div>
-                    </form>
-                </div>
+                    <div class="text-center pt-2">
+                        <p class="mb-0">¿Ya tienes una cuenta? 
+                            <a href="{{ route('login') }}" class="text-link">Inicia sesión</a>
+                        </p>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
-</div>
 
-<script>
-     // Mejorar la interacción del select
-     document.getElementById('id_rol').addEventListener('focus', function() {
-        this.style.borderColor = '#6B8E23';
-        this.parentElement.querySelector('.input-group-text').style.borderColor = '#6B8E23';
-    });
-    
-    document.getElementById('id_rol').addEventListener('blur', function() {
-        this.style.borderColor = '#e9ecef';
-        this.parentElement.querySelector('.input-group-text').style.borderColor = '#e9ecef';
-    });
-    // Mostrar/ocultar campo de cédula según rol seleccionado
-document.getElementById('id_rol').addEventListener('change', function() {
-    const cedulaContainer = document.getElementById('cedula-container');
-    const selectedRole = this.options[this.selectedIndex].text;
-    
-    cedulaContainer.style.display = selectedRole === "Tecnico" ? 'block' : 'none';
-    // Eliminamos las líneas que establecen el atributo required
-});
+    <footer>
+        <p>© 2025 Maderería el Fresno. Todos los derechos reservados.</p>
+        <div class="social-links">
+            <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-link" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        </div>
+    </footer>
 
-    // Función para mostrar/ocultar contraseña
-    function togglePassword(fieldId) {
-        const field = document.getElementById(fieldId);
-        const icon = field.nextElementSibling.querySelector('i');
-        
-        if (field.type === "password") {
-            field.type = "text";
-            icon.classList.replace('fa-eye', 'fa-eye-slash');
-        } else {
-            field.type = "password";
-            icon.classList.replace('fa-eye-slash', 'fa-eye');
-        }
-    }
-
-    // Validación del formulario
-    (function() {
-        'use strict';
-        const forms = document.querySelectorAll('.needs-validation');
-        
-        Array.from(forms).forEach(form => {
-            form.addEventListener('submit', event => {
-                if (!form.checkValidity()) {
-                    event.preventDefault();
-                    event.stopPropagation();
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle password visibility
+        function setupPasswordToggle(triggerId, inputId) {
+            const trigger = document.getElementById(triggerId);
+            const input = document.getElementById(inputId);
+            const icon = trigger.querySelector('i');
+            
+            trigger.addEventListener('click', function() {
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.replace('fa-eye', 'fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.replace('fa-eye-slash', 'fa-eye');
                 }
-                form.classList.add('was-validated');
-            }, false);
-        });
-    })();
-</script>
+            });
+        }
 
-<style>
-     .form-select-lg {
-        padding: 0.8rem 1rem;
-        font-size: 1rem;
-        border-left: 0;
-        border-color: #e9ecef;
-        transition: all 0.3s ease;
-    }
-    
-    .form-select-lg:focus {
-        border-color: #6B8E23;
-        box-shadow: 0 0 0 0.25rem rgba(107, 142, 35, 0.25);
-    }
-    
-    .input-group-text {
-        border-right: none;
-        background-color: #f8f9fa !important;
-    }
-    
-    .card-header {
-        border-bottom: 1px solid rgba(0,0,0,0.05);
-    }
-    
-    option {
-        padding: 12px;
-        transition: background-color 0.2s;
-    }
-    
-    option:hover {
-        background-color: #f8f9fa !important;
-    }
-    .bg-gradient-primary {
-        background: linear-gradient(135deg, #3A5F0B, #6B8E23);
-    }
-    
-    .card {
-        border: none;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    }
-    
-    .form-floating label {
-        color: #6c757d;
-    }
-    
-    .form-control:focus, .form-select:focus {
-        border-color: #6B8E23;
-        box-shadow: 0 0 0 0.25rem rgba(107, 142, 35, 0.25);
-    }
-    
-    .btn-primary {
-        background-color: #6B8E23;
-        border-color: #6B8E23;
-    }
-    
-    .btn-primary:hover {
-        background-color: #5A7720;
-        border-color: #5A7720;
-    }
-    
-    .toggle-password {
-        color: #6B8E23;
-        transition: all 0.3s;
-    }
-    
-    .toggle-password:hover {
-        color: #3A5F0B;
-    }
-</style>
-@endsection
+        // Initialize password toggles
+        document.addEventListener('DOMContentLoaded', function() {
+            setupPasswordToggle('togglePassword', 'contrasena');
+            setupPasswordToggle('togglePasswordConfirmation', 'contrasena_confirmation');
+        });
+    </script>
+</body>
+</html>

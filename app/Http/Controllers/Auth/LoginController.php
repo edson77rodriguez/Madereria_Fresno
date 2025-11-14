@@ -4,47 +4,83 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
-use App\Models\Rol;
+use App\Models\{Rol, Usuario};
+use Laravel\Socialite\Facades\Socialite;
+use Illuminate\Support\Facades\Auth;
+use Exception;
 
 class LoginController extends Controller
 {
     use AuthenticatesUsers;
 
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
     }
 
-    /**
-     * Determine donde redirigir al usuario después del login.
-     *
-     * @return string
-     */
+    public function username()
+    {
+        return 'correo_electronico';
+    }
+
+    public function redirectToGoogle()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function handleGoogleCallback()
+    {
+        try {
+            $socialiteUser = Socialite::driver('google')->user();
+
+            $findUser = Usuario::where('correo_electronico', $socialiteUser->getEmail())->first();
+            $rolCliente = Rol::where('nombre', 'cliente')->first();
+
+            if ($findUser) {
+                Auth::login($findUser);
+                return redirect()->intended($this->redirectPath());
+            } else {
+                $newUser = Usuario::create([
+                    'nombre' => $socialiteUser->getName(),
+                    'apellido' => 'N/A',
+                    'correo_electronico' => $socialiteUser->getEmail(),
+                    'contrasena' => null,
+                    'telefono' => null,
+                    'aprobado' => true,
+                    // Asignar el rol de cliente, o null si no se encuentra
+                    'id_rol' => $rolCliente ? $rolCliente->id_rol : null, 
+                ]);
+                Auth::login($newUser);
+                return redirect()->intended($this->redirectPath());
+            }
+
+        } catch (Exception $e) {
+            return redirect()->route('login')->withErrors(['google' => 'No se pudo iniciar sesión con Google.']);
+        }
+    }
+
     protected function redirectTo()
     {
-        // Verificar si el usuario tiene persona asociada
-        if (!auth()->user()->persona) {
-            return '/dashboard1'; // Ruta por defecto si no tiene persona
+        $user = auth()->user();
+
+        // Si el usuario no tiene un rol asignado, lo redirigimos al home o le asignamos un rol por defecto.
+        if (!$user || !$user->rol) {
+            // Asignar rol por defecto y guardar
+            $user->id_rol = 3; // Asignamos el rol 'cliente' con ID 3
+            $user->save();
         }
 
-        // Obtener el nombre del rol
-        $rol = auth()->user()->persona->rol->nom_rol;
+        $rolNombre = $user->rol->nombre;
 
-        // Redirigir según el rol
-        switch ($rol) {
-            case 'Tecnico':
-                return route('tecnico.dashboard');
-            case 'Productor':
-               return route('productor.dashboard');
-            case 'Administrador':
-                return '/dashboard1';
+        switch ($rolNombre) {
+            case 'administrador':
+                return '/admin/dashboard';
+            case 'empleado':
+                return '/empleado/dashboard';
+            case 'cliente':
+                return '/cliente/perfil';
             default:
-               return route('productor.dashboard');
+                return '/home';
         }
     }
 }

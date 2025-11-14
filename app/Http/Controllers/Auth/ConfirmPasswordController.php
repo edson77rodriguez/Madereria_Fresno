@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
@@ -10,27 +11,31 @@ class ConfirmPasswordController extends Controller
     use ConfirmsPasswords;
 
     /**
-     * Where to redirect users when the intended url fails.
+     * Donde redirigir a los usuarios cuando la URL de destino falla.
      *
      * @var string
      */
-    protected $redirectTo = '/dashboard1';
+    protected $redirectTo = '/home'; // Redirige al home por defecto
 
     /**
-     * Get the post password confirmation redirect path.
+     * Obtiene la ruta de redirección después de la confirmación de la contraseña.
      *
      * @return string
      */
     protected function redirectTo()
     {
-        if (Auth::check() && Auth::user()->persona) {
-            $rol = Auth::user()->persona->rol->nom_rol;
-            
-            switch ($rol) {
-                case 'Tecnico':
-                    return route('tecnico.dashboard');
-                case 'Productor':
-                    return '/P/Dashboard';
+        $user = Auth::user();
+
+        if ($user && $user->rol) {
+            $rolNombre = $user->rol->nombre;
+
+            switch ($rolNombre) {
+                case 'administrador':
+                    return '/admin/dashboard';
+                case 'empleado':
+                    return '/empleado/dashboard';
+                case 'cliente':
+                    return '/cliente/perfil';
                 default:
                     return $this->redirectTo;
             }
